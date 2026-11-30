@@ -17,7 +17,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { appEnv } from "@/config/env";
+import { isDemoMode } from "@/config/env";
 import type { AuthActionResponse } from "@/types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -74,10 +74,14 @@ const SignInPage = () => {
           <CardDescription>
             Enter your email and password below to sign in.
           </CardDescription>
-          {appEnv !== "production" && (
+          {isDemoMode && (
             <CardDescription>
               Note: To log in as an admin for testing purposes, use{" "}
               <strong>admin@example.com</strong> and <strong>admin123</strong>.
+              Feel free to test any admin features, including creating,
+              updating, and deleting data. All changes are temporary and will be
+              reset daily at 5:15 AM Myanmar Time (MMT) through automated
+              seeding.
             </CardDescription>
           )}
         </CardHeader>

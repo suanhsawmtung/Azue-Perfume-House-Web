@@ -18,7 +18,7 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp";
-import { appEnv } from "@/config/env";
+import { isDemoMode } from "@/config/env";
 import { useResendOtp } from "@/services/auth/queries/useResendOtp";
 import { useAuthStore } from "@/stores/auth.store";
 import type { AuthActionResponse } from "@/types";
@@ -85,10 +85,10 @@ const VerifyOtpPage = () => {
           <CardDescription>
             Enter the 6-digit code sent to your email.
           </CardDescription>
-          {appEnv !== "production" && (
+          {isDemoMode && (
             <p className="text-muted-foreground mt-2 text-xs">
-              Note: In non-production environments, you can use the OTP{" "}
-              <strong>123456</strong> for testing purposes.
+              Demo Mode: You can use <strong>123456</strong> as the demo
+              verification code instead of waiting for an email OTP.
             </p>
           )}
         </CardHeader>
