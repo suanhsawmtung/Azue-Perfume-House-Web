@@ -108,6 +108,7 @@ VITE_BASE_IMAGE_URL=http://localhost:8080/
 VITE_CURRENCY=MMK
 VITE_BASE_URL=http://localhost:5173
 VITE_APP_ENV=development
+VITE_DEMO_MODE=false
 ```
 
 ### Run the Development Server
@@ -129,6 +130,7 @@ docker build \
   --build-arg VITE_CURRENCY=MMK \
   --build-arg VITE_BASE_URL=http://localhost:5173 \
   --build-arg VITE_APP_ENV=development \
+  --build-arg VITE_DEMO_MODE=true \
   -t azue-perfume-house-web .
 ```
 
@@ -151,5 +153,6 @@ Open the application at [http://localhost:5173](http://localhost:5173). Make sur
 | `VITE_CURRENCY`       | Currency used throughout the application | `MMK`                       |
 | `VITE_BASE_URL`       | Base URL of the frontend application     | `http://localhost:5173`     |
 | `VITE_APP_ENV`        | Current application environment          | `development`               |
+| `VITE_DEMO_MODE`      | Controls demo mode                       | `false`                     |
 
 > **Note:** These are development values. Update them according to your deployment environment.
