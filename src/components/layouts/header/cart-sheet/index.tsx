@@ -6,6 +6,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { useCart } from "@/hooks/orders/useCart";
+import type { InsufficientStockItem } from "@/services/order/insufficient-stock";
 import { usePlaceOrder } from "@/services/order/queries/usePlaceOrder";
 import { useCartStore, type CheckoutStep } from "@/stores/cart.store";
 import { type PlaceOrderFormValues } from "@/types/order.type";
@@ -13,6 +14,7 @@ import { placeOrderSchema } from "@/validations/order.validation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
 import { useForm, type UseFormReturn } from "react-hook-form";
+import { toast } from "sonner";
 import { CartView } from "./cart-view";
 import { CheckoutView } from "./checkout-view";
 import { CustomerInfoView } from "./customer-info-view";
@@ -66,13 +68,49 @@ export const CheckoutForm = ({
 }: {
   form: UseFormReturn<PlaceOrderFormValues>;
 }) => {
-  const { step, setStep, clearCart, items } = useCartStore();
+  const { step, setStep, clearCart, items, removeItem, updateQuantity } =
+    useCartStore();
 
   const { itemMap, isPending, subtotal } = useCart();
 
-  const placeOrderMutation = usePlaceOrder();
+  const handleInsufficientStock = (stockItems: InsufficientStockItem[]) => {
+    toast.error("Some items no longer have enough available stock.", {
+      description: (
+        <ul className="list-disc space-y-1 pl-4">
+          {stockItems.map((item) => {
+            const cartItem = itemMap.get(item.productVariantId);
+            const label = cartItem
+              ? `${cartItem.product.name} (${cartItem.size} ml)`
+              : `Product variant #${item.productVariantId}`;
+            return (
+              <li key={item.productVariantId}>
+                {label}: requested {item.requestedQuantity}, available{" "}
+                {item.availableQuantity}
+              </li>
+            );
+          })}
+        </ul>
+      ),
+    });
+    stockItems.forEach((item) => {
+      if (item.availableQuantity <= 0) {
+        removeItem(item.productVariantId);
+      } else {
+        updateQuantity({
+          id: item.productVariantId,
+          quantity: item.availableQuantity,
+        });
+      }
+    });
+    setStep("cart");
+  };
+
+  const placeOrderMutation = usePlaceOrder({
+    onInsufficientStock: handleInsufficientStock,
+  });
 
   const onSubmit = (values: PlaceOrderFormValues) => {
+    if (placeOrderMutation.isPending) return;
     const formData = new FormData();
     formData.append("customerName", values.customerName);
     formData.append("customerPhone", values.customerPhone);

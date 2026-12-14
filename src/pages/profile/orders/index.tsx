@@ -1,3 +1,4 @@
+import { CustomerPaymentDialog } from "@/components/order/customer-payment-dialog";
 import { NoOrdersFoundCard } from "@/components/order/no-orders-found-card";
 import { OrderCard } from "@/components/order/order-card";
 import { PaymentProofDialog } from "@/components/order/payment-proof-dialog";
@@ -5,13 +6,14 @@ import { ReceiptSheet } from "@/components/order/receipt-sheet";
 import { SearchInput } from "@/components/shared/search-input";
 import { SearchTabGroup } from "@/components/shared/search-tab-group";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import ContentWrapper from "@/components/wrapper/content-wrapper";
 import { getMyOrdersDocumentTitle } from "@/lib/utils";
 import { DEFAULT_LIMIT } from "@/services/order/api";
 import { useGetInfiniteOrders } from "@/services/order/queries/useGetInfiniteOrders";
 import { useAuthStore } from "@/stores/auth.store";
 import type { OrderType } from "@/types/order.type";
-import { ArrowLeft } from "lucide-react";
+import { AlertTriangle, ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 
@@ -26,6 +28,7 @@ export default function OrderHistoryPage() {
   const [selectedOrder, setSelectedOrder] = useState<OrderType | null>(null);
   const [receiptOpen, setReceiptOpen] = useState(false);
   const [paymentProofOpen, setPaymentProofOpen] = useState(false);
+  const [paymentManagementOpen, setPaymentManagementOpen] = useState(false);
   const [cancellingOrderCode, setCancellingOrderCode] = useState<string | null>(
     null,
   );
@@ -39,8 +42,15 @@ export default function OrderHistoryPage() {
     limit: DEFAULT_LIMIT,
   };
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
-    useGetInfiniteOrders(user.id, params);
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading,
+    isError,
+    refetch,
+  } = useGetInfiniteOrders(user.id, params);
 
   const orders = data?.pages.flatMap((page) => page.items) ?? [];
 
@@ -95,6 +105,16 @@ export default function OrderHistoryPage() {
             <div className="flex justify-center py-12">
               <div className="border-primary h-8 w-8 animate-spin rounded-full border-b-2"></div>
             </div>
+          ) : isError && orders.length === 0 ? (
+            <Card className="flex flex-col items-center justify-center p-12 text-center">
+              <AlertTriangle className="text-muted-foreground/50 mb-4 h-12 w-12" />
+              <h3 className="text-lg font-medium">Failed to load orders</h3>
+              <p className="text-muted-foreground mt-2 mb-6">
+                Something went wrong while loading your orders. Please try
+                again.
+              </p>
+              <Button onClick={() => refetch()}>Retry</Button>
+            </Card>
           ) : orders.length === 0 ? (
             <NoOrdersFoundCard />
           ) : (
@@ -107,6 +127,7 @@ export default function OrderHistoryPage() {
                   setCancellingOrderCode={setCancellingOrderCode}
                   setReceiptOpen={setReceiptOpen}
                   setPaymentProofOpen={setPaymentProofOpen}
+                  setPaymentManagementOpen={setPaymentManagementOpen}
                   setSelectedOrder={setSelectedOrder}
                 />
               ))}
@@ -143,6 +164,13 @@ export default function OrderHistoryPage() {
         onOpenChange={setPaymentProofOpen}
         selectedOrderImage={selectedOrder?.image}
         selectedOrderCode={selectedOrder?.code}
+      />
+
+      {/* Customer Payment Management Dialog */}
+      <CustomerPaymentDialog
+        open={paymentManagementOpen}
+        onOpenChange={setPaymentManagementOpen}
+        order={selectedOrder}
       />
     </div>
   );

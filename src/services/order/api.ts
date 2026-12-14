@@ -96,10 +96,11 @@ export async function cancelOrder(
   return response.data;
 }
 
-export async function placeOrder(formData: FormData) {
+export async function placeOrder(formData: FormData, idempotencyKey: string) {
   const response = await api.post("/orders", formData, {
     headers: {
       "Content-Type": "multipart/form-data",
+      "Idempotency-Key": idempotencyKey,
     },
   });
   return response.data;

@@ -13,12 +13,17 @@ export type CheckoutStep = "cart" | "info" | "checkout" | "success";
 
 export interface CartState {
   items: CartStorageItem[];
+  itemsVersion: number;
   isOpen: boolean;
   step: CheckoutStep;
   addItem: ({ id, quantity }: { id: number; quantity?: number }) => void;
   removeItem: (id: number) => void;
   updateQuantity: ({ id, quantity }: { id: number; quantity: number }) => void;
   clearCart: () => void;
+  setFetchedItems: (
+    items: CartStorageItem[],
+    versionAtFetchStart: number,
+  ) => boolean;
   setIsOpen: (isOpen: boolean) => void;
   setStep: (step: CheckoutStep) => void;
   // setItems: (items: CartStorageItem[]) => void
@@ -29,6 +34,7 @@ export const useCartStore = create<CartState>()(
   persist(
     immer((set, get) => ({
       items: [],
+      itemsVersion: 0,
       isOpen: false,
       step: "success",
       // setItems: (items: CartStorageItem[]) => {
@@ -38,6 +44,7 @@ export const useCartStore = create<CartState>()(
       // },
       addItem: (item) => {
         set((state) => {
+          state.itemsVersion += 1;
           const { id, quantity = 1 } = item;
           const existingItem = state.items.find(
             (i) => i.productVariantId === id,
@@ -55,11 +62,13 @@ export const useCartStore = create<CartState>()(
       },
       removeItem: (id) => {
         set((state) => {
+          state.itemsVersion += 1;
           state.items = state.items.filter((i) => i.productVariantId !== id);
         });
       },
       updateQuantity: (item) => {
         set((state) => {
+          state.itemsVersion += 1;
           const { id, quantity } = item;
           if (quantity <= 0) {
             state.items = state.items.filter((i) => i.productVariantId !== id);
@@ -73,9 +82,17 @@ export const useCartStore = create<CartState>()(
       },
       clearCart: () =>
         set((state) => {
+          state.itemsVersion += 1;
           state.items = [];
           state.step = "cart";
         }),
+      setFetchedItems: (items, versionAtFetchStart) => {
+        if (get().itemsVersion !== versionAtFetchStart) return false;
+        set((state) => {
+          state.items = items;
+        });
+        return true;
+      },
       setIsOpen: (isOpen) =>
         set((state) => {
           if (state.step === "success") state.step = "cart";

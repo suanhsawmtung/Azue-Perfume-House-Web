@@ -1,6 +1,7 @@
 import axios from "@/lib/api";
 import type {
   CreatePaymentResponse,
+  DeleteCustomerPaymentResponse,
   PaymentFormValues,
   PaymentListResult,
   PaymentQueryParams,
@@ -52,5 +53,42 @@ export const verifyPayment = async (
 
 export const voidPayment = async (id: number): Promise<VoidPaymentResponse> => {
   const response = await axios.patch(`/admin/payments/${id}/void`);
+  return response.data;
+};
+
+export const submitOrderPayment = async (
+  orderCode: string,
+  formData: FormData,
+  idempotencyKey: string,
+): Promise<CreatePaymentResponse> => {
+  const response = await axios.post(`/orders/${orderCode}/payments`, formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+      "Idempotency-Key": idempotencyKey,
+    },
+  });
+  return response.data;
+};
+
+export const editOrderPayment = async (
+  orderCode: string,
+  formData: FormData,
+): Promise<CreatePaymentResponse> => {
+  const response = await axios.patch(
+    `/orders/${orderCode}/payments`,
+    formData,
+    {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    },
+  );
+  return response.data;
+};
+
+export const deleteOrderPayment = async (
+  orderCode: string,
+): Promise<DeleteCustomerPaymentResponse> => {
+  const response = await axios.delete(`/orders/${orderCode}/payments`);
   return response.data;
 };

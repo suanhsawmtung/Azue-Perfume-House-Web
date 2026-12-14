@@ -57,6 +57,7 @@ export interface OrderType {
   image: string | null;
   status: OrderStatus;
   paymentStatus: OrderPaymentStatus;
+  paymentSubmissionDeadline: string | null;
   createdAt: string | Date;
   totalPrice: number;
   customerAddress: string | null;

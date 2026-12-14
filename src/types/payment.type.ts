@@ -61,6 +61,12 @@ export interface CreatePaymentResponse {
   data: PaymentType;
 }
 
+export interface DeleteCustomerPaymentResponse {
+  success: boolean;
+  message: string;
+  data: null;
+}
+
 export type PaymentFormValues = z.infer<typeof paymentSchema>;
 
 export type PaymentFilterFormValues = z.infer<typeof paymentFilterFormSchema>;

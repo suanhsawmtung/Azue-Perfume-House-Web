@@ -1,11 +1,18 @@
 import api from "@/lib/api";
-import { useCartStore, type CartStorageItem } from "@/stores/cart.store";
+import { useCartStore } from "@/stores/cart.store";
 import type { CartItemType } from "@/types/cart.type";
 
-export async function fetchCartItems(items: CartStorageItem[]): Promise<CartItemType[]> {
+export async function fetchCartItems(): Promise<CartItemType[]> {
+    const {
+        items,
+        itemsVersion: versionAtFetchStart,
+    } = useCartStore.getState();
+
     if (items.length === 0) return [];
 
-    const response = await api.post("/cart/items", { items });
+    const snapshotItems = items.map((item) => ({ ...item }));
+
+    const response = await api.post("/cart/items", { items: snapshotItems });
 
     const data = (response.data?.data || []) as CartItemType[];
 
@@ -16,9 +23,7 @@ export async function fetchCartItems(items: CartStorageItem[]): Promise<CartItem
         }
     });
 
-    useCartStore.setState(() => ({
-        items: cartItems,
-    }));
+    useCartStore.getState().setFetchedItems(cartItems, versionAtFetchStart);
 
     return data;
 }

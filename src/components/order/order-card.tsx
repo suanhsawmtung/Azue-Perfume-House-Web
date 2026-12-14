@@ -1,7 +1,11 @@
-import type { OrderStatus, OrderType } from "@/types/order.type";
-import { cn, formatDate, formatImagePath, formatPrice, getOrderStatusColor } from "@/lib/utils";
+import type { OrderPaymentStatus, OrderStatus, OrderType } from "@/types/order.type";
+import { cn, formatDate, formatDateTime, formatImagePath, formatPrice, getOrderStatusColor } from "@/lib/utils";
+import {
+    canManageCustomerPayment,
+    isPaymentDeadlineExpired,
+} from "@/services/payment/payment-eligibility";
 import { Card, CardContent } from "../ui/card";
-import { AlertTriangle, ChevronRight, FileText, ImageIcon, MessageSquare, Receipt, XCircle } from "lucide-react";
+import { AlertTriangle, ChevronRight, CreditCard, FileText, ImageIcon, MessageSquare, Receipt, XCircle } from "lucide-react";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import { CancelOrderForm } from "./cancel-order-form";
@@ -29,12 +33,29 @@ const canCancel = (status: string) => {
     return !nonCancellableStatuses.includes(status as OrderStatus)
 }
 
+const getOrderPaymentStatusColor = (status: OrderPaymentStatus) => {
+    switch (status) {
+        case "PAID":
+            return "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400";
+        case "PARTIALLY_PAID":
+            return "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400";
+        case "FAILED":
+            return "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400";
+        case "REFUNDED":
+        case "PARTIALLY_REFUNDED":
+            return "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400";
+        default:
+            return "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400";
+    }
+}
+
 export function OrderCard({
     order,
     cancellingOrderCode,
     setCancellingOrderCode,
     setReceiptOpen,
     setPaymentProofOpen,
+    setPaymentManagementOpen,
     setSelectedOrder,
 }: {
     order: OrderType,
@@ -42,6 +63,7 @@ export function OrderCard({
     setCancellingOrderCode: (code: string | null) => void,
     setReceiptOpen: (open: boolean) => void,
     setPaymentProofOpen: (open: boolean) => void,
+    setPaymentManagementOpen: (open: boolean) => void,
     setSelectedOrder: (order: OrderType | null) => void,
 }) {
     return (
@@ -60,10 +82,28 @@ export function OrderCard({
                             >
                                 {order.status}
                             </span>
+                            <span
+                                className={cn(
+                                    "rounded-full px-2.5 py-0.5 text-xs font-medium",
+                                    getOrderPaymentStatusColor(order.paymentStatus)
+                                )}
+                            >
+                                {order.paymentStatus}
+                            </span>
                         </div>
                         <p className="text-sm text-muted-foreground">
                             Placed on {formatDate(order.createdAt)}
                         </p>
+                        {order.paymentSubmissionDeadline && (
+                            <p className="text-sm text-muted-foreground">
+                                Payment deadline: {formatDateTime(order.paymentSubmissionDeadline)}
+                                {isPaymentDeadlineExpired(order.paymentSubmissionDeadline) && (
+                                    <span className="ml-1 font-medium text-red-600 dark:text-red-400">
+                                        (expired)
+                                    </span>
+                                )}
+                            </p>
+                        )}
                     </div>
                     <div className="sm:text-right">
                         <p className="text-lg font-semibold">{formatPrice(order.totalPrice)}</p>
@@ -204,6 +244,20 @@ export function OrderCard({
                         >
                             <XCircle className="mr-2 h-4 w-4" />
                             Cancel Order
+                        </Button>
+                    )}
+                    {canManageCustomerPayment(order) && (
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            className="w-full sm:w-auto"
+                            onClick={() => {
+                                setSelectedOrder(order)
+                                setPaymentManagementOpen(true)
+                            }}
+                        >
+                            <CreditCard className="mr-2 h-4 w-4" />
+                            Manage Payment Proof
                         </Button>
                     )}
                     <Button

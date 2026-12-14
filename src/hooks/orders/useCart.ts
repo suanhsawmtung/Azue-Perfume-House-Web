@@ -5,7 +5,7 @@ import { useMemo } from "react";
 export function useCart() {
   const { items: orderItems } = useCartStore();
 
-  const { data: cartItems = [], isPending } = useGetCartItems(orderItems);
+  const { data: cartItems = [], isPending } = useGetCartItems();
 
   const itemMap = useMemo(
     () => new Map(cartItems.map((item) => [item.id, item])),
