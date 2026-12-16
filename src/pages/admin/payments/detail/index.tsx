@@ -39,7 +39,7 @@ export default function AdminPaymentDetailPage() {
               <div className="flex justify-between border-b pb-2">
                 <span className="text-muted-foreground">Amount</span>
                 <span className="text-lg font-bold">
-                  {formatPrice(payment.amount)}
+                  {payment.amount != null ? formatPrice(Number(payment.amount)) : "Pending"}
                 </span>
               </div>
               <div className="flex justify-between border-b pb-2">

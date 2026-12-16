@@ -9,7 +9,7 @@ export type PaymentType = {
   id: number;
   orderId: number;
   method: PaymentMethod;
-  amount: number;
+  amount: number | null;
   status: PaymentStatus;
   reference: string | null;
   note: string | null;

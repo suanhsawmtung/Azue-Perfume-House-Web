@@ -94,8 +94,13 @@ export const getColumns = (mode: PaymentTableMode): ColumnDef<PaymentType>[] => 
       accessorKey: "amount",
       header: "Amount",
       cell: ({ row }) => {
-        const amount = parseFloat(row.getValue("amount"));
-        return <span className="font-medium">{formatPrice(amount)}</span>;
+        const rawAmount = row.getValue("amount");
+        const amount = rawAmount == null ? null : parseFloat(rawAmount as string);
+        return (
+          <span className="font-medium">
+            {amount == null || Number.isNaN(amount) ? "Pending" : formatPrice(amount)}
+          </span>
+        );
       },
     },
     {

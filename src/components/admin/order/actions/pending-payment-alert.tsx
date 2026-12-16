@@ -30,7 +30,11 @@ export function PendingPaymentAlert({ payments }: PendingPaymentAlertProps) {
         <div className="w-full">
           <AlertTitle className="text-amber-800 dark:text-amber-300 font-bold">Action Required: Pending Payment</AlertTitle>
           <AlertDescription className="text-amber-700 dark:text-amber-200 inline-block">
-            A payment of <span className="font-bold">{formatPrice(pendingPayment.amount)}</span> via <span className="font-semibold">{pendingPayment.method.replace("_", " ")}</span> is awaiting verification. 
+            {pendingPayment.amount != null ? (
+              <>A payment of <span className="font-bold">{formatPrice(Number(pendingPayment.amount))}</span> via <span className="font-semibold">{pendingPayment.method.replace("_", " ")}</span> is awaiting verification.</>
+            ) : (
+              <>A payment via <span className="font-semibold">{pendingPayment.method.replace("_", " ")}</span> is awaiting verification (amount pending verification).</>
+            )}
             Please verify the transfer screenshot before proceeding.
           </AlertDescription>
         </div>
