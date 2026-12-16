@@ -34,6 +34,8 @@ export type PaymentType = {
   status: PaymentStatus;
   reference: string | null;
   note: string | null;
+  image: string | null;
+  imagePublicId: string | null;
   paidAt: string | null;
   createdAt: string;
   updatedAt: string;

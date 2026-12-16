@@ -45,7 +45,7 @@ export const updatePayment = async (
 
 export const verifyPayment = async (
   id: number,
-  data: { status: "SUCCESS" | "FAILED" }
+  data: { status: "SUCCESS" | "FAILED"; amount?: number }
 ): Promise<VerifyPaymentResponse> => {
   const response = await axios.patch(`/admin/payments/${id}/verify`, data);
   return response.data;

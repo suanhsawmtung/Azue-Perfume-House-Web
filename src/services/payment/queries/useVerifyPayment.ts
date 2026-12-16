@@ -11,7 +11,7 @@ export function useVerifyPayment() {
   return useMutation({
     mutationFn: ({ id, data }: {
       id: number;
-      data: { status: "SUCCESS" | "FAILED" }
+      data: { status: "SUCCESS" | "FAILED"; amount?: number }
     }) => verifyPayment(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: paymentQueryKeys.all });
