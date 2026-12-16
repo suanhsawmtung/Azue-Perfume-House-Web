@@ -40,7 +40,10 @@ export const updateRefund = async (
   return response.data;
 };
 
-export const voidRefund = async (id: number): Promise<VoidRefundResponse> => {
-  const response = await axios.patch(`/admin/refunds/${id}/void`);
+export const voidRefund = async (
+  id: number,
+  data: { voidReason: string }
+): Promise<VoidRefundResponse> => {
+  const response = await axios.patch(`/admin/refunds/${id}/void`, data);
   return response.data;
 };

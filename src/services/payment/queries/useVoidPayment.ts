@@ -9,7 +9,7 @@ export const useVoidPayment = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (id: number) => voidPayment(id),
+    mutationFn: ({ id, voidReason }: { id: number; voidReason: string }) => voidPayment(id, { voidReason }),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: paymentQueryKeys.all });
       queryClient.invalidateQueries({ queryKey: orderQueryKeys.all });

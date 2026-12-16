@@ -51,8 +51,11 @@ export const verifyPayment = async (
   return response.data;
 };
 
-export const voidPayment = async (id: number): Promise<VoidPaymentResponse> => {
-  const response = await axios.patch(`/admin/payments/${id}/void`);
+export const voidPayment = async (
+  id: number,
+  data: { voidReason: string }
+): Promise<VoidPaymentResponse> => {
+  const response = await axios.patch(`/admin/payments/${id}/void`, data);
   return response.data;
 };
 

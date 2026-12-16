@@ -11,7 +11,7 @@ export const useVoidRefundMutation = () => {
   const navigate = useNavigate();
 
   return useMutation({
-    mutationFn: (id: number) => voidRefund(id),
+    mutationFn: ({ id, voidReason }: { id: number; voidReason: string }) => voidRefund(id, { voidReason }),
     onSuccess: (response) => {
       queryClient.invalidateQueries({ queryKey: refundQueryKeys.all });
       queryClient.invalidateQueries({ queryKey: orderQueryKeys.all });
