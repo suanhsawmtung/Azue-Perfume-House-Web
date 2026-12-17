@@ -2,7 +2,12 @@ import AdminHeaderSection from "@/components/admin/shared/admin-header-section";
 import { BackButton } from "@/components/admin/shared/back-button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { formatDate, getRefundStatusVariant } from "@/lib/utils";
+import {
+  formatDate,
+  formatImagePath,
+  getRefundStatusLabel,
+  getRefundStatusVariant,
+} from "@/lib/utils";
 import { useGetRefund } from "@/services/refund/queries/useGetRefund";
 import type { RefundStatus } from "@/types/refund.type";
 import { useParams } from "react-router";
@@ -60,9 +65,36 @@ const AdminRefundDetailPage = () => {
                     <Badge
                       variant={getRefundStatusVariant(refund.status as RefundStatus)}
                     >
-                      {refund.status}
+                      {getRefundStatusLabel(refund.status as RefundStatus)}
                     </Badge>
                   </div>
+
+                  {refund.status === "VOIDED" && (
+                    <>
+                      <div className="flex items-center gap-x-4">
+                        <div className="flex min-w-32 items-center justify-between">
+                          <span className="font-semibold text-muted-foreground">Voided At</span>
+                          <span className="font-semibold text-muted-foreground">-</span>
+                        </div>
+                        <span>{refund.voidedAt ? formatDate(refund.voidedAt) : "-"}</span>
+                      </div>
+                      <div className="flex items-center gap-x-4">
+                        <div className="flex min-w-32 items-center justify-between">
+                          <span className="font-semibold text-muted-foreground">Voided By ID</span>
+                          <span className="font-semibold text-muted-foreground">-</span>
+                        </div>
+                        <span>{refund.voidedById ?? "-"}</span>
+                      </div>
+                      <div className="space-y-2">
+                        <span className="font-semibold text-muted-foreground">Void Reason</span>
+                        <div className="bg-secondary/30 p-4 rounded-lg border border-border/50">
+                          <p className="text-base leading-relaxed whitespace-pre-wrap">
+                            {refund.voidReason || "No void reason provided."}
+                          </p>
+                        </div>
+                      </div>
+                    </>
+                  )}
 
                   <div className="flex items-center gap-x-4">
                     <div className="flex min-w-32 items-center justify-between">
@@ -80,6 +112,24 @@ const AdminRefundDetailPage = () => {
                       {refund.reason || "No reason provided."}
                     </p>
                   </div>
+                </div>
+
+                <div className="mt-4 space-y-2">
+                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Refund Image</h3>
+                  {refund.image ? (
+                    <img
+                      src={formatImagePath(refund.image, "order")}
+                      alt="Refund evidence"
+                      className="h-auto w-full max-w-sm rounded-lg object-contain"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className="bg-muted/10 flex h-[200px] w-full max-w-sm flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed border-muted-foreground/25">
+                      <p className="text-muted-foreground text-sm">
+                        No refund image uploaded
+                      </p>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

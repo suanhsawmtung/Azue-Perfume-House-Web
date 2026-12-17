@@ -1,6 +1,10 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { formatDate, getRefundStatusVariant } from "@/lib/utils";
+import {
+  formatDate,
+  getRefundStatusLabel,
+  getRefundStatusVariant,
+} from "@/lib/utils";
 import type { RefundType } from "@/types/refund.type";
 import type { ColumnDef } from "@tanstack/react-table";
 import { ArrowRightIcon, Ban, PencilLineIcon } from "lucide-react";
@@ -122,7 +126,9 @@ export const getColumns = (mode: RefundTableMode): ColumnDef<RefundType>[] => {
         const statusVariant = getRefundStatusVariant(status);
         return (
           <div className="flex items-center justify-center">
-            <Badge variant={statusVariant}>{status}</Badge>
+            <Badge variant={statusVariant}>
+              {getRefundStatusLabel(status)}
+            </Badge>
           </div>
         );
       },

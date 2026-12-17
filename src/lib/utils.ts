@@ -264,6 +264,48 @@ export function getRefundStatusVariant(status: RefundStatus) {
   }
 }
 
+// Get user-friendly refund status label
+export function getRefundStatusLabel(status: RefundStatus): string {
+  switch (status) {
+    case "PENDING":
+      return "Pending";
+    case "SUCCESS":
+      return "Successful";
+    case "FAILED":
+      return "Failed";
+    case "VOIDED":
+      return "Voided";
+    default:
+      return status;
+  }
+}
+
+// Get user-friendly payment status label
+export function getPaymentStatusLabel(status: PaymentStatus | string): string {
+  switch (status) {
+    case "PENDING":
+      return "Pending";
+    case "SUCCESS":
+      return "Successful";
+    case "FAILED":
+      return "Failed";
+    case "VOIDED":
+      return "Voided";
+    case "PAID":
+      return "Paid";
+    case "UNPAID":
+      return "Unpaid";
+    case "PARTIALLY_PAID":
+      return "Partially Paid";
+    case "PARTIALLY_REFUNDED":
+      return "Partially Refunded";
+    case "REFUNDED":
+      return "Refunded";
+    default:
+      return status;
+  }
+}
+
 export function getTransactionTypeVariant(type: TransactionTypeEnum) {
   switch (type) {
     case "PAYMENT":

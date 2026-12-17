@@ -8,13 +8,20 @@ export type RefundType = {
   orderId: number;
   amount: number;
   reason: string | null;
+  image: string | null;
+  imagePublicId: string | null;
   status: RefundStatus;
+  voidedAt: string | null;
+  voidedById: number | null;
+  voidReason: string | null;
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;
   order: {
     id: number;
     code: string;
+    totalPrice?: number;
+    status?: string;
   } | null;
 };
 

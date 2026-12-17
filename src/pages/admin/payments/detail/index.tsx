@@ -4,7 +4,9 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   formatDate,
+  formatImagePath,
   formatPrice,
+  getPaymentStatusLabel,
   getPaymentStatusVariant,
 } from "@/lib/utils";
 import { useGetPayment } from "@/services/payment/queries/useGetPayment";
@@ -44,8 +46,8 @@ export default function AdminPaymentDetailPage() {
               </div>
               <div className="flex justify-between border-b pb-2">
                 <span className="text-muted-foreground">Status</span>
-                <Badge variant={getPaymentStatusVariant(payment.status as any)}>
-                  {payment.status}
+                <Badge variant={getPaymentStatusVariant(payment.status)}>
+                  {getPaymentStatusLabel(payment.status)}
                 </Badge>
               </div>
               <div className="flex justify-between border-b pb-2">
@@ -58,10 +60,50 @@ export default function AdminPaymentDetailPage() {
                 <span className="text-muted-foreground">Paid At</span>
                 <span>{payment.paidAt ? formatDate(payment.paidAt) : "-"}</span>
               </div>
+              {payment.status === "VOIDED" && (
+                <>
+                  <div className="flex justify-between border-b pb-2">
+                    <span className="text-muted-foreground">Voided At</span>
+                    <span>{payment.voidedAt ? formatDate(payment.voidedAt) : "-"}</span>
+                  </div>
+                  <div className="flex justify-between border-b pb-2">
+                    <span className="text-muted-foreground">Voided By ID</span>
+                    <span>{payment.voidedById ?? "-"}</span>
+                  </div>
+                  <div className="space-y-2">
+                    <span className="text-muted-foreground">Void Reason</span>
+                    <p className="rounded-md bg-muted p-3 text-sm italic">
+                      {payment.voidReason || "No void reason provided"}
+                    </p>
+                  </div>
+                </>
+              )}
               <div className="flex justify-between pb-2">
                 <span className="text-muted-foreground">Created At</span>
                 <span>{formatDate(payment.createdAt)}</span>
               </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Payment Screenshot</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {payment.image ? (
+                <img
+                  src={formatImagePath(payment.image, "order")}
+                  alt="Payment proof"
+                  className="h-auto w-full rounded-lg object-contain"
+                  loading="lazy"
+                />
+              ) : (
+                <div className="bg-muted/10 flex h-[300px] w-full flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed border-muted-foreground/25">
+                  <p className="text-muted-foreground text-sm">
+                    No payment screenshot uploaded
+                  </p>
+                </div>
+              )}
             </CardContent>
           </Card>
 

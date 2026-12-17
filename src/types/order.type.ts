@@ -37,6 +37,9 @@ export type PaymentType = {
   image: string | null;
   imagePublicId: string | null;
   paidAt: string | null;
+  voidedAt: string | null;
+  voidedById: number | null;
+  voidReason: string | null;
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;
@@ -46,8 +49,13 @@ export interface RefundType {
   id: number;
   orderId: number;
   amount: number;
-  status: RefundStatus;
   reason: string | null;
+  image: string | null;
+  imagePublicId: string | null;
+  status: RefundStatus;
+  voidedAt: string | null;
+  voidedById: number | null;
+  voidReason: string | null;
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;

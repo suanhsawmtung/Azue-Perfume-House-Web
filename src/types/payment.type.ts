@@ -16,6 +16,9 @@ export type PaymentType = {
   image: string | null;
   imagePublicId: string | null;
   paidAt: string | null;
+  voidedAt: string | null;
+  voidedById: number | null;
+  voidReason: string | null;
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import {
   formatDate,
   formatPrice,
+  getPaymentStatusLabel,
   getPaymentStatusVariant,
 } from "@/lib/utils";
 import type { PaymentType } from "@/types/payment.type";
@@ -110,7 +111,7 @@ export const getColumns = (mode: PaymentTableMode): ColumnDef<PaymentType>[] => 
         const status = row.getValue("status") as any;
         return (
           <Badge variant={getPaymentStatusVariant(status)}>
-            {status}
+            {getPaymentStatusLabel(status)}
           </Badge>
         );
       },
