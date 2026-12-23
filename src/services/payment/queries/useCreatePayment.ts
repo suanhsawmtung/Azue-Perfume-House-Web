@@ -10,7 +10,7 @@ export function useCreatePayment() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (data: PaymentFormValues) => createPayment(data),
+    mutationFn: (data: FormData | PaymentFormValues) => createPayment(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: paymentQueryKeys.all });
       queryClient.invalidateQueries({ queryKey: orderQueryKeys.all });

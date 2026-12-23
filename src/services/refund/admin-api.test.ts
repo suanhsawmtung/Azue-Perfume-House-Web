@@ -10,11 +10,7 @@ vi.mock("@/lib/api", () => ({
 }));
 
 import api from "@/lib/api";
-import {
-  createRefund,
-  updateRefund,
-  voidRefund,
-} from "./api";
+import { createRefund, updateRefund, voidRefund } from "./api";
 
 const postMock = vi.mocked(api.post);
 const patchMock = vi.mocked(api.patch);
@@ -29,31 +25,50 @@ beforeEach(() => {
 
 describe("admin refund API", () => {
   describe("createRefund", () => {
-    it("posts orderCode, numeric amount, and reason", async () => {
-      await createRefund({
-        orderCode: "AZUE-31",
-        amount: 150,
-        reason: "damaged item",
-      });
+    it("posts form data with orderCode, amount, reason, and image", async () => {
+      const fd = new FormData();
+      fd.append("orderCode", "AZUE-31");
+      fd.append("amount", "150");
+      fd.append("reason", "damaged item");
+      fd.append("image", "refund-evidence.jpg");
 
-      expect(postMock).toHaveBeenCalledWith("/admin/refunds", {
-        orderCode: "AZUE-31",
-        amount: 150,
-        reason: "damaged item",
-      });
+      await createRefund(fd);
+
+      expect(postMock).toHaveBeenCalledTimes(1);
+      const [url, payload] = postMock.mock.calls[0] as [string, FormData];
+      expect(url).toBe("/admin/refunds");
+      expect(payload).toBeInstanceOf(FormData);
+      expect(payload.get("orderCode")).toBe("AZUE-31");
+      expect(payload.get("amount")).toBe("150");
+      expect(payload.get("reason")).toBe("damaged item");
+      expect(payload.get("image")).toBe("refund-evidence.jpg");
     });
   });
 
   describe("updateRefund", () => {
-    it("sends only the reason (amount/orderCode not editable)", async () => {
-      await updateRefund(22, { reason: "updated reason" });
+    it("sends form data without amount/orderCode (immutable) and with image", async () => {
+      const fd = new FormData();
+      fd.append("reason", "updated reason");
+      fd.append("image", "refund-evidence.jpg");
 
-      expect(patchMock).toHaveBeenCalledWith("/admin/refunds/22", {
-        reason: "updated reason",
-      });
-      const payload = patchMock.mock.calls[0][1] as Record<string, unknown>;
-      expect("amount" in payload).toBe(false);
-      expect("orderCode" in payload).toBe(false);
+      await updateRefund(22, fd);
+
+      expect(patchMock).toHaveBeenCalledWith(
+        "/admin/refunds/22",
+        fd,
+        expect.objectContaining({
+          headers: expect.objectContaining({
+            "Content-Type": "multipart/form-data",
+          }),
+        }),
+      );
+      expect(patchMock.mock.calls[0][1]).toBeInstanceOf(FormData);
+      expect((patchMock.mock.calls[0][1] as FormData).has("amount")).toBe(
+        false,
+      );
+      expect((patchMock.mock.calls[0][1] as FormData).has("orderCode")).toBe(
+        false,
+      );
     });
   });
 

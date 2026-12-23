@@ -27,11 +27,26 @@ const makeRefund = (overrides: Partial<RefundType> = {}): RefundType => ({
   status: "SUCCESS",
   voidedAt: null,
   voidedById: null,
+  voidedBy: null,
   voidReason: null,
   createdAt: "2026-12-13T00:00:00.000Z",
   updatedAt: "2026-12-13T00:00:00.000Z",
   deletedAt: null,
-  order: { id: 31, code: "AZUE-31" },
+  order: {
+    id: 31,
+    code: "AZUE-31",
+    status: "DONE",
+    paymentStatus: "REFUNDED",
+    totalPrice: 1000,
+    userId: 9,
+    user: {
+      id: 9,
+      firstName: "John",
+      lastName: "Smith",
+      username: "john",
+      email: "john@example.com",
+    },
+  },
   ...overrides,
 });
 

@@ -21,18 +21,8 @@ export async function action({ request, params }: ActionFunctionArgs) {
     throw new Response("Invalid payment ID", { status: 400 });
   }
 
-  const method = formData.get("method") as string;
-  const reference = formData.get("reference") as string;
-  const note = formData.get("note") as string;
-  const paidAt = formData.get("paidAt") as string;
-
   try {
-    const response = await updatePayment(paymentId, {
-      method: method as any,
-      reference: reference || null,
-      note: note || null,
-      paidAt: paidAt || null,
-    });
+    const response = await updatePayment(paymentId, formData);
 
     await queryClient.invalidateQueries({
       queryKey: paymentQueryKeys.detail(paymentId),

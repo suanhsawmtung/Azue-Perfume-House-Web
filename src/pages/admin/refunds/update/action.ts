@@ -30,9 +30,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
   }
 
   try {
-    const response = await updateRefund(refundId, {
-      reason,
-    });
+    const response = await updateRefund(refundId, formData);
 
     // Invalidate queries
     await queryClient.invalidateQueries({
@@ -50,7 +48,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
     // Show success toast
     toast.success(response.message || "Refund updated successfully");
 
-    // Redirect to refunds list page
+    // Redirect to refunds detail page
     return redirect(`/admin/refunds/${refundId}`);
   } catch (error) {
     if (error instanceof AxiosError) {

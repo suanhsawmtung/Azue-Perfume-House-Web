@@ -10,11 +10,7 @@ vi.mock("@/lib/api", () => ({
 }));
 
 import api from "@/lib/api";
-import {
-  updatePayment,
-  verifyPayment,
-  voidPayment,
-} from "./api";
+import { updatePayment, verifyPayment, voidPayment } from "./api";
 
 const patchMock = vi.mocked(api.patch);
 
@@ -68,19 +64,29 @@ describe("admin payment API", () => {
   });
 
   describe("updatePayment", () => {
-    it("does not send amount (immutable after creation)", async () => {
-      patchMock.mockResolvedValue(makeResponse({ success: true }));
+    it("sends form data without amount (immutable after creation) and with image", async () => {
+      const fd = new FormData();
+      fd.append("method", "CASH");
+      fd.append("image", "payment-proof.jpg");
 
-      await updatePayment(7, {
-        method: "CASH",
-        reference: null,
-        note: null,
-        paidAt: null,
-      });
+      await updatePayment(7, fd);
 
-      const payload = patchMock.mock.calls[0][1] as Record<string, unknown>;
-      expect("amount" in payload).toBe(false);
-      expect(payload.method).toBe("CASH");
+      expect(patchMock).toHaveBeenCalledWith(
+        "/admin/payments/7",
+        fd,
+        expect.objectContaining({
+          headers: expect.objectContaining({
+            "Content-Type": "multipart/form-data",
+          }),
+        }),
+      );
+      expect(patchMock.mock.calls[0][1]).toBeInstanceOf(FormData);
+      expect((patchMock.mock.calls[0][1] as FormData).has("amount")).toBe(
+        false,
+      );
+      expect((patchMock.mock.calls[0][1] as FormData).get("method")).toBe(
+        "CASH",
+      );
     });
   });
 });

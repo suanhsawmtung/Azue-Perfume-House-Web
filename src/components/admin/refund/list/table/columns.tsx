@@ -1,7 +1,11 @@
+import { ImageWithFallback } from "@/components/admin/shared/image-with-fallback";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  formatDate,
+  cn,
+  formatDateTime,
+  formatPrice,
+  formatUserDisplayName,
   getRefundStatusLabel,
   getRefundStatusVariant,
 } from "@/lib/utils";
@@ -37,7 +41,7 @@ const ActionsCell = ({ refund }: { refund: RefundType }) => {
         className="h-7 w-7 rounded-sm border-none bg-blue-50 text-blue-400 hover:bg-blue-50 hover:text-blue-400"
         asChild
       >
-        <Link 
+        <Link
           to={`/admin/refunds/${refund.id}/edit`}
           state={{ from: location }}
         >
@@ -49,11 +53,15 @@ const ActionsCell = ({ refund }: { refund: RefundType }) => {
         <Button
           variant="outline"
           size="sm"
-          className="h-7 w-7 rounded-sm border-none bg-red-50 p-1 text-red-400 hover:bg-red-50 hover:text-red-400"
+          className={cn(
+            "h-7 w-7 rounded-sm border-none bg-red-50 p-1 text-red-400 hover:bg-red-50 hover:text-red-400",
+            refund.voidedAt != null && "cursor-not-allowed opacity-50",
+          )}
           asChild
+          disabled={refund.status === "VOIDED"}
         >
-          <Ban size={16} />  
-        </Button>        
+          <Ban size={16} />
+        </Button>
       </VoidRefundDialog>
     </div>
   );
@@ -64,69 +72,56 @@ export type RefundTableMode = "list" | "detail" | "edit";
 export const getColumns = (mode: RefundTableMode): ColumnDef<RefundType>[] => {
   const allColumns: ColumnDef<RefundType>[] = [
     {
-      accessorKey: "order",
+      id: "image",
+      accessorKey: "image",
+      header: "Image",
+      cell: ({ row }) => (
+        <div className="flex items-center justify-center">
+          <ImageWithFallback src={row.original.image} alt="Refund evidence" />
+        </div>
+      ),
+    },
+    {
+      accessorKey: "order.code",
       id: "orderCode",
-      header: () => {
+      header: "Order Code",
+      cell: ({ row }) => {
+        const order = row.original.order;
+        if (!order) return "-";
         return (
-          <div className="text-primary flex items-center justify-start text-sm font-semibold">
-            Order Code
+          <div className="text-center">
+            <Link
+              to={`/admin/orders/${order.code}`}
+              className="text-primary font-medium hover:underline"
+            >
+              {order.code}
+            </Link>
           </div>
         );
       },
-      cell: ({ row }) => (
-        <div className="text-muted-foreground text-sm font-semibold">
-          {row.original.order?.code || "-"}
-        </div>
-      ),
     },
     {
       accessorKey: "amount",
-      header: () => {
-        return (
-          <div className="text-primary flex items-center justify-center text-sm font-semibold">
-            Amount
-          </div>
-        );
-      },
+      header: "Amount",
       cell: ({ row }) => {
-        const amount = Number(row.getValue("amount"));
+        const amount = row.getValue("amount");
         return (
           <div className="text-muted-foreground text-center text-sm font-normal">
-            ${amount.toFixed(2)}
+            {amount == null || amount === "" || Number.isNaN(Number(amount))
+              ? "-"
+              : formatPrice(Number(amount))}
           </div>
         );
       },
-    },
-    {
-      accessorKey: "reason",
-      header: () => {
-        return (
-          <div className="text-primary flex items-center justify-center text-sm font-semibold">
-            Reason
-          </div>
-        );
-      },
-      cell: ({ row }) => (
-        <div className="text-muted-foreground line-clamp-1 max-w-[200px] text-center text-sm font-normal">
-          {row.getValue("reason") || "-"}
-        </div>
-      ),
     },
     {
       accessorKey: "status",
-      header: () => {
-        return (
-          <div className="text-primary flex items-center justify-center text-sm font-semibold">
-            Status
-          </div>
-        );
-      },
+      header: "Status",
       cell: ({ row }) => {
         const status = row.getValue("status") as RefundType["status"];
-        const statusVariant = getRefundStatusVariant(status);
         return (
           <div className="flex items-center justify-center">
-            <Badge variant={statusVariant}>
+            <Badge variant={getRefundStatusVariant(status)}>
               {getRefundStatusLabel(status)}
             </Badge>
           </div>
@@ -135,18 +130,40 @@ export const getColumns = (mode: RefundTableMode): ColumnDef<RefundType>[] => {
     },
     {
       accessorKey: "createdAt",
-      header: () => {
+      header: "Created At",
+      cell: ({ row }) => {
+        const createdAt = row.getValue("createdAt") as string | null;
         return (
-          <div className="text-primary flex items-center justify-center text-sm font-semibold">
-            Created Date
+          <div className="text-center">
+            {createdAt ? formatDateTime(createdAt) : "-"}
           </div>
         );
       },
-      cell: ({ row }) => (
-        <div className="text-muted-foreground text-center text-sm font-normal">
-          {formatDate(row.getValue("createdAt"))}
-        </div>
-      ),
+    },
+    {
+      accessorKey: "voidedAt",
+      header: "Voided At",
+      cell: ({ row }) => {
+        const voidedAt = row.getValue("voidedAt") as string | null;
+        return (
+          <div className="text-center">
+            {voidedAt ? formatDateTime(voidedAt) : "-"}
+          </div>
+        );
+      },
+    },
+    {
+      id: "voidedBy",
+      accessorKey: "voidedBy",
+      header: "Voided By",
+      cell: ({ row }) => {
+        const voidedBy = row.original.voidedBy;
+        return (
+          <div className="text-center">
+            {voidedBy ? formatUserDisplayName(voidedBy) : "-"}
+          </div>
+        );
+      },
     },
     {
       id: "actions",
@@ -158,11 +175,13 @@ export const getColumns = (mode: RefundTableMode): ColumnDef<RefundType>[] => {
   ];
 
   if (mode === "detail") {
-    return allColumns.filter(col => col.id !== "orderCode" && col.id !== "actions");
+    return allColumns.filter(
+      (col) => col.id !== "orderCode" && col.id !== "actions",
+    );
   }
 
   if (mode === "edit") {
-    return allColumns.filter(col => col.id !== "orderCode");
+    return allColumns.filter((col) => col.id !== "orderCode");
   }
 
   return allColumns;

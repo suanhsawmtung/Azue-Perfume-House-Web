@@ -10,7 +10,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { TabButton } from "@/components/ui/tab-button";
 import { Textarea } from "@/components/ui/textarea";
-import { formatImagePath, formatPrice } from "@/lib/utils";
+import { formatPrice } from "@/lib/utils";
 import type {
   OrderDetailType,
   OrderFormValues,
@@ -18,8 +18,8 @@ import type {
 } from "@/types/order.type";
 import { orderFormSchema } from "@/validations/order.validation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ImageIcon, Loader2 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Loader2 } from "lucide-react";
+import { useCallback, useMemo, useState, useEffect } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { useNavigate, useNavigation, useSubmit } from "react-router";
 import { toast } from "sonner";
@@ -130,14 +130,6 @@ export const OrderForm = ({ order }: { order?: OrderDetailType }) => {
       setVariantMap((prev) => ({ ...prev, ...initialMap }));
     }
   }, [order]);
-
-  const imageUrl = useMemo(() => {
-    // If in edit mode, show existing order image
-    if (isEditMode && order?.image) {
-      return formatImagePath(order.image, "order");
-    }
-    return null;
-  }, [isEditMode, order?.image]);
 
   const { fields, append, remove } = useFieldArray({
     control: form.control,
@@ -323,31 +315,7 @@ export const OrderForm = ({ order }: { order?: OrderDetailType }) => {
         className="space-y-6"
       >
         <div className="grid grid-cols-1 gap-x-8 gap-y-6 md:grid-cols-2">
-          <div className="w-full">
-            {imageUrl ? (
-              <div className="space-y-2">
-                <p className="text-sm font-medium">Order Image</p>
-                <div className="relative w-full overflow-hidden rounded-lg">
-                  <img
-                    src={imageUrl}
-                    alt="Order"
-                    className="h-auto w-full rounded-lg object-cover"
-                  />
-                </div>
-              </div>
-            ) : (
-              <div className="bg-muted/10 border-muted-foreground/25 flex h-auto w-full flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed p-8">
-                <div className="flex min-h-[300px] flex-col items-center justify-center gap-3">
-                  <ImageIcon className="text-muted-foreground h-6 w-6" />
-                  <p className="text-muted-foreground text-xs font-normal">
-                    No payment slip
-                  </p>
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div className="w-full space-y-4">
+          <div className="w-full space-y-4 md:col-span-2">
             <FormField
               control={form.control}
               name="customerName"

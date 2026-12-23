@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
-import DialogWrapper from "@/components/wrapper/dialog-wrapper";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import DialogWrapper from "@/components/wrapper/dialog-wrapper";
 import { useVoidRefundMutation } from "@/services/refund/queries/useVoidRefund";
 import type { RefundType } from "@/types/refund.type";
 import { Loader2 } from "lucide-react";
@@ -14,10 +14,7 @@ interface VoidRefundDialogProps {
   children: React.ReactNode;
 }
 
-export function VoidRefundDialog({
-  refund,
-  children,
-}: VoidRefundDialogProps) {
+export function VoidRefundDialog({ refund, children }: VoidRefundDialogProps) {
   const voidRefundMutation = useVoidRefundMutation();
   const [open, setOpen] = useState(false);
   const [voidReason, setVoidReason] = useState("");
@@ -25,7 +22,8 @@ export function VoidRefundDialog({
 
   const trimmedReason = voidReason.trim();
   const reasonLength = trimmedReason.length;
-  const isReasonValid = reasonLength >= 1 && reasonLength <= MAX_VOID_REASON_LENGTH;
+  const isReasonValid =
+    reasonLength >= 1 && reasonLength <= MAX_VOID_REASON_LENGTH;
 
   const handleVoid = () => {
     if (!isReasonValid) {
@@ -55,6 +53,7 @@ export function VoidRefundDialog({
     <DialogWrapper
       open={open}
       onOpenChange={(next) => {
+        if (refund.voidedAt) return;
         setOpen(next);
         if (!next) {
           setVoidReason("");
@@ -102,7 +101,11 @@ export function VoidRefundDialog({
           />
           <div className="flex items-center justify-between">
             {reasonError ? (
-              <p id="void-reason-error" className="text-sm text-destructive" role="alert">
+              <p
+                id="void-reason-error"
+                className="text-destructive text-sm"
+                role="alert"
+              >
                 {reasonError}
               </p>
             ) : (

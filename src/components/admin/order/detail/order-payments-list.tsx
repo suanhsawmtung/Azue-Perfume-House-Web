@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import type { ColumnDef } from "@tanstack/react-table";
 import type { PaymentType } from "@/types/order.type";
 import { getColumns, type PaymentTableMode } from "../../payment/list/table/columns";
 import { DataTable } from "../../payment/list/table/data-table";
@@ -35,8 +36,8 @@ export function OrderPaymentsList({
 
       <CardContent className="min-h-[400px] px-4 md:px-6">
         <DataTable 
-          columns={getColumns(mode)} 
-          data={payments as any} 
+          columns={getColumns(mode) as ColumnDef<PaymentType>[]} 
+          data={payments} 
           emptyMessage="No payments recorded for this order."
         />
       </CardContent>

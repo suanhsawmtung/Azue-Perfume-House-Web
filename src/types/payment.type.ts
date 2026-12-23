@@ -1,9 +1,32 @@
-import type { paymentFilterFormSchema, paymentSchema } from "@/validations/payment.validation";
+import type {
+  paymentFilterFormSchema,
+  paymentFormSchema,
+} from "@/validations/payment.validation";
 import type z from "zod";
+
+export type PaymentFormValues = z.infer<typeof paymentFormSchema>;
+
+export type SafeAdminUser = {
+  id: number;
+  firstName: string | null;
+  lastName: string | null;
+  username: string;
+  email: string;
+};
 
 export type PaymentStatus = "PENDING" | "SUCCESS" | "FAILED" | "VOIDED";
 
 export type PaymentMethod = "BANK_TRANSFER" | "CASH" | "CARD" | "E_WALLET";
+
+export type PaymentOrder = {
+  id: number;
+  code: string;
+  status: string;
+  paymentStatus: string;
+  totalPrice: number;
+  userId: number;
+  user: SafeAdminUser;
+};
 
 export type PaymentType = {
   id: number;
@@ -18,22 +41,20 @@ export type PaymentType = {
   paidAt: string | null;
   voidedAt: string | null;
   voidedById: number | null;
+  voidedBy: SafeAdminUser | null;
   voidReason: string | null;
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;
-  order: {
-    id: number;
-    code: string;
-  } | null;
+  order: PaymentOrder;
 };
 
-export interface PaymentListResult {
+export type PaymentListResult = {
   items: PaymentType[];
   currentPage: number;
   totalPages: number;
   pageSize: number;
-}
+};
 
 export interface PaymentQueryParams {
   limit?: number;
@@ -71,7 +92,5 @@ export interface DeleteCustomerPaymentResponse {
   message: string;
   data: null;
 }
-
-export type PaymentFormValues = z.infer<typeof paymentSchema>;
 
 export type PaymentFilterFormValues = z.infer<typeof paymentFilterFormSchema>;

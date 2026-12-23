@@ -10,8 +10,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const createPaymentMock = vi.fn();
 const updatePaymentMock = vi.fn();
+const getPaymentMock = vi.fn();
 const createRefundMock = vi.fn();
 const updateRefundMock = vi.fn();
+const getRefundMock = vi.fn();
 const redirectMock = vi.fn();
 
 vi.mock("sonner", () => ({
@@ -25,11 +27,13 @@ vi.mock("react-router", () => ({
 vi.mock("@/services/payment/api", () => ({
   createPayment: (...args: unknown[]) => createPaymentMock(...args),
   updatePayment: (...args: unknown[]) => updatePaymentMock(...args),
+  getPayment: (...args: unknown[]) => getPaymentMock(...args),
 }));
 
 vi.mock("@/services/refund/api", () => ({
   createRefund: (...args: unknown[]) => createRefundMock(...args),
   updateRefund: (...args: unknown[]) => updateRefundMock(...args),
+  getRefund: (...args: unknown[]) => getRefundMock(...args),
 }));
 
 import { action as paymentCreateAction } from "@/pages/admin/payments/create/action";
@@ -53,6 +57,8 @@ const makeFormData = (entries: Record<string, string>) => {
 const makeRequest = (formData: FormData) =>
   ({ formData: async () => formData }) as never;
 
+const formDataEntry = (fd: FormData, key: string) => fd.get(key);
+
 const makeAxiosError = (message: string) =>
   new AxiosError(message, "ERR_BAD_REQUEST", undefined, {}, {
     data: { message },
@@ -71,7 +77,7 @@ beforeEach(() => {
 });
 
 describe("admin payment create action", () => {
-  it("builds the create payload and redirects on success", async () => {
+  it("builds the create payload with image and omits voidReason, redirecting on success", async () => {
     const request = makeRequest(
       makeFormData({
         orderCode: "AZUE-31",
@@ -80,19 +86,26 @@ describe("admin payment create action", () => {
         reference: "REF1",
         note: "note",
         paidAt: "2026-12-13",
+        image: "payment-proof.jpg",
+        imagePublicId: "payment-pid",
       }),
     );
 
-    const result = await paymentCreateAction({ request, params: {}, context: {} } as never);
+    const result = await paymentCreateAction({
+      request,
+      params: {},
+      context: {},
+    } as never);
 
-    expect(createPaymentMock).toHaveBeenCalledWith({
-      orderCode: "AZUE-31",
-      method: "CASH",
-      amount: 250,
-      reference: "REF1",
-      note: "note",
-      paidAt: "2026-12-13",
-    });
+    expect(createPaymentMock).toHaveBeenCalledTimes(1);
+    const fd = createPaymentMock.mock.calls[0][0] as FormData;
+    expect(fd).toBeInstanceOf(FormData);
+    expect(formDataEntry(fd, "orderCode")).toBe("AZUE-31");
+    expect(formDataEntry(fd, "method")).toBe("CASH");
+    expect(formDataEntry(fd, "amount")).toBe("250");
+    expect(formDataEntry(fd, "image")).toBe("payment-proof.jpg");
+    expect(formDataEntry(fd, "imagePublicId")).toBe("payment-pid");
+    expect(fd.has("voidReason")).toBe(false);
     expect(toastSuccessMock).toHaveBeenCalledWith("created");
     expect(redirectMock).toHaveBeenCalledWith("/admin/payments");
     expect(result).toEqual({ redirected: "/admin/payments" });
@@ -109,9 +122,15 @@ describe("admin payment create action", () => {
   });
 
   it("returns an error and does not redirect when amount is missing/invalid", async () => {
-    const request = makeRequest(makeFormData({ orderCode: "AZUE-31", method: "CASH" }));
+    const request = makeRequest(
+      makeFormData({ orderCode: "AZUE-31", method: "CASH" }),
+    );
 
-    const result = await paymentCreateAction({ request, params: {}, context: {} } as never);
+    const result = await paymentCreateAction({
+      request,
+      params: {},
+      context: {},
+    } as never);
 
     expect(createPaymentMock).not.toHaveBeenCalled();
     expect(toastErrorMock).toHaveBeenCalledWith("Valid amount is required");
@@ -121,13 +140,18 @@ describe("admin payment create action", () => {
 });
 
 describe("admin payment update action", () => {
-  it("excludes amount and redirects on success", async () => {
+  it("excludes amount, sends image, and redirects on success", async () => {
+    getPaymentMock.mockResolvedValue({ id: 7, status: "SUCCESS" });
+    updatePaymentMock.mockResolvedValue({ success: true, message: "updated" });
+
     const request = makeRequest(
       makeFormData({
         method: "CARD",
         reference: "",
         note: "",
         paidAt: "",
+        image: "payment-proof.jpg",
+        imagePublicId: "payment-pid",
       }),
     );
 
@@ -137,14 +161,11 @@ describe("admin payment update action", () => {
       context: {},
     } as never);
 
-    expect(updatePaymentMock).toHaveBeenCalledWith(7, {
-      method: "CARD",
-      reference: null,
-      note: null,
-      paidAt: null,
-    });
-    const payload = updatePaymentMock.mock.calls[0][1] as Record<string, unknown>;
-    expect("amount" in payload).toBe(false);
+    const fd = updatePaymentMock.mock.calls[0][1] as FormData;
+    expect(fd).toBeInstanceOf(FormData);
+    expect(formDataEntry(fd, "method")).toBe("CARD");
+    expect(formDataEntry(fd, "image")).toBe("payment-proof.jpg");
+    expect(fd.has("voidReason")).toBe(false);
     expect(toastSuccessMock).toHaveBeenCalledWith("updated");
     expect(redirectMock).toHaveBeenCalledWith("/admin/payments/7");
     expect(result).toEqual({ redirected: "/admin/payments/7" });
@@ -163,8 +184,35 @@ describe("admin payment update action", () => {
     expect(singletonQueryClient.invalidateQueries).toHaveBeenCalledTimes(4);
   });
 
+  it("sends voidReason when the payment is VOIDED", async () => {
+    getPaymentMock.mockResolvedValue({ id: 7, status: "VOIDED" });
+    updatePaymentMock.mockResolvedValue({ success: true, message: "updated" });
+
+    const request = makeRequest(
+      makeFormData({
+        method: "CARD",
+        reference: "",
+        note: "",
+        paidAt: "",
+        voidReason: "wrong amount",
+      }),
+    );
+
+    await paymentUpdateAction({
+      request,
+      params: { id: "7" },
+      context: {},
+    } as never);
+
+    expect(updatePaymentMock).toHaveBeenCalledWith(7, expect.any(FormData));
+    const fd = updatePaymentMock.mock.calls[0][1] as FormData;
+    expect(formDataEntry(fd, "voidReason")).toBe("wrong amount");
+  });
+
   it("shows the backend error and does not redirect on failure", async () => {
-    updatePaymentMock.mockRejectedValue(makeAxiosError("Cannot edit a voided payment"));
+    updatePaymentMock.mockRejectedValue(
+      makeAxiosError("Cannot edit a voided payment"),
+    );
     const request = makeRequest(makeFormData({ method: "CARD" }));
 
     const result = await paymentUpdateAction({
@@ -180,22 +228,32 @@ describe("admin payment update action", () => {
 });
 
 describe("admin refund create action", () => {
-  it("builds the create payload and redirects on success", async () => {
+  it("builds the create payload with image and omits voidReason, redirecting on success", async () => {
     const request = makeRequest(
       makeFormData({
         orderCode: "AZUE-31",
         amount: "150",
         reason: "damaged item",
+        image: "refund-evidence.jpg",
+        imagePublicId: "refund-pid",
       }),
     );
 
-    const result = await refundCreateAction({ request, params: {}, context: {} } as never);
+    const result = await refundCreateAction({
+      request,
+      params: {},
+      context: {},
+    } as never);
 
-    expect(createRefundMock).toHaveBeenCalledWith({
-      orderCode: "AZUE-31",
-      amount: 150,
-      reason: "damaged item",
-    });
+    expect(createRefundMock).toHaveBeenCalledTimes(1);
+    const fd = createRefundMock.mock.calls[0][0] as FormData;
+    expect(fd).toBeInstanceOf(FormData);
+    expect(formDataEntry(fd, "orderCode")).toBe("AZUE-31");
+    expect(formDataEntry(fd, "amount")).toBe("150");
+    expect(formDataEntry(fd, "reason")).toBe("damaged item");
+    expect(formDataEntry(fd, "image")).toBe("refund-evidence.jpg");
+    expect(formDataEntry(fd, "imagePublicId")).toBe("refund-pid");
+    expect(fd.has("voidReason")).toBe(false);
     expect(toastSuccessMock).toHaveBeenCalledWith("created");
     expect(redirectMock).toHaveBeenCalledWith("/admin/refunds");
     expect(result).toEqual({ redirected: "/admin/refunds" });
@@ -216,7 +274,11 @@ describe("admin refund create action", () => {
       makeFormData({ orderCode: "AZUE-31", amount: "150", reason: "   " }),
     );
 
-    const result = await refundCreateAction({ request, params: {}, context: {} } as never);
+    const result = await refundCreateAction({
+      request,
+      params: {},
+      context: {},
+    } as never);
 
     expect(createRefundMock).not.toHaveBeenCalled();
     expect(toastErrorMock).toHaveBeenCalledWith("Reason is required");
@@ -226,8 +288,17 @@ describe("admin refund create action", () => {
 });
 
 describe("admin refund update action", () => {
-  it("sends only the reason and redirects on success", async () => {
-    const request = makeRequest(makeFormData({ reason: "updated reason" }));
+  it("sends reason and image, omits voidReason for non-voided, and redirects", async () => {
+    getRefundMock.mockResolvedValue({ id: 22, status: "SUCCESS" });
+    updateRefundMock.mockResolvedValue({ success: true, message: "updated" });
+
+    const request = makeRequest(
+      makeFormData({
+        reason: "updated reason",
+        image: "refund-evidence.jpg",
+        imagePublicId: "refund-pid",
+      }),
+    );
 
     const result = await refundUpdateAction({
       request,
@@ -235,9 +306,11 @@ describe("admin refund update action", () => {
       context: {},
     } as never);
 
-    expect(updateRefundMock).toHaveBeenCalledWith(22, { reason: "updated reason" });
-    const payload = updateRefundMock.mock.calls[0][1] as Record<string, unknown>;
-    expect("amount" in payload).toBe(false);
+    const fd = updateRefundMock.mock.calls[0][1] as FormData;
+    expect(fd).toBeInstanceOf(FormData);
+    expect(formDataEntry(fd, "reason")).toBe("updated reason");
+    expect(formDataEntry(fd, "image")).toBe("refund-evidence.jpg");
+    expect(fd.has("voidReason")).toBe(false);
     expect(toastSuccessMock).toHaveBeenCalledWith("updated");
     expect(redirectMock).toHaveBeenCalledWith("/admin/refunds/22");
     expect(result).toEqual({ redirected: "/admin/refunds/22" });
@@ -251,6 +324,28 @@ describe("admin refund update action", () => {
       queryKey: dashboardKeys.all,
     });
     expect(singletonQueryClient.invalidateQueries).toHaveBeenCalledTimes(3);
+  });
+
+  it("sends voidReason when the refund is VOIDED", async () => {
+    getRefundMock.mockResolvedValue({ id: 22, status: "VOIDED" });
+    updateRefundMock.mockResolvedValue({ success: true, message: "updated" });
+
+    const request = makeRequest(
+      makeFormData({
+        reason: "updated reason",
+        voidReason: "duplicate refund",
+      }),
+    );
+
+    await refundUpdateAction({
+      request,
+      params: { id: "22" },
+      context: {},
+    } as never);
+
+    expect(updateRefundMock).toHaveBeenCalledWith(22, expect.any(FormData));
+    const fd = updateRefundMock.mock.calls[0][1] as FormData;
+    expect(formDataEntry(fd, "voidReason")).toBe("duplicate refund");
   });
 
   it("returns an error when reason is blank", async () => {

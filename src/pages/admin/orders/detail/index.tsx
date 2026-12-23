@@ -28,10 +28,9 @@ const AdminOrderDetailPage = () => {
       <div className="space-y-5">
         <BackButton to="/admin/orders" />
 
-        <PendingPaymentAlert 
+        <PendingPaymentAlert
           payments={order.payments}
-          orderTotalPrice={order.totalPrice}
-          orderTotalPaidAmount={order.totalPaidAmount}
+          orderCode={order.code}
         />
 
         <Card className="w-full">

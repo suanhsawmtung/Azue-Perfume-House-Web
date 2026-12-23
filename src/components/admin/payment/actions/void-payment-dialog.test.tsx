@@ -31,10 +31,25 @@ const makePayment = (overrides: Partial<PaymentType> = {}): PaymentType => ({
   voidedAt: null,
   voidedById: null,
   voidReason: null,
+  voidedBy: null,
   createdAt: "2026-12-13T00:00:00.000Z",
   updatedAt: "2026-12-13T00:00:00.000Z",
   deletedAt: null,
-  order: { id: 31, code: "AZUE-31" },
+  order: {
+    id: 31,
+    code: "AZUE-31",
+    status: "PENDING",
+    paymentStatus: "UNPAID",
+    totalPrice: 1500,
+    userId: 1,
+    user: {
+      id: 1,
+      firstName: "Test",
+      lastName: "User",
+      username: "testuser",
+      email: "test@example.com",
+    },
+  },
   ...overrides,
 });
 
@@ -53,7 +68,9 @@ const openDialog = () => {
 };
 
 const typeReason = (value: string) => {
-  fireEvent.change(screen.getByLabelText(/Void Reason/i), { target: { value } });
+  fireEvent.change(screen.getByLabelText(/Void Reason/i), {
+    target: { value },
+  });
 };
 
 const submitVoid = () => {
@@ -74,7 +91,9 @@ describe("VoidPaymentDialog", () => {
     renderDialog(makePayment());
     openDialog();
     submitVoid();
-    expect(screen.getByRole("button", { name: /^Void$/i }).hasAttribute("disabled")).toBe(true);
+    expect(
+      screen.getByRole("button", { name: /^Void$/i }).hasAttribute("disabled"),
+    ).toBe(true);
   });
 
   it("shows required error for whitespace-only reason", () => {
@@ -113,7 +132,9 @@ describe("VoidPaymentDialog", () => {
     openDialog();
     typeReason("r".repeat(501));
     fireEvent.blur(screen.getByLabelText(/Void Reason/i));
-    expect(screen.getByText(/between 1 and 500 characters/i).textContent).toMatch(/500 characters/);
+    expect(
+      screen.getByText(/between 1 and 500 characters/i).textContent,
+    ).toMatch(/500 characters/);
     expect(hookState.mutate).not.toHaveBeenCalled();
   });
 
@@ -149,6 +170,8 @@ describe("VoidPaymentDialog", () => {
     openDialog();
     typeReason("reason");
     submitVoid();
-    expect(screen.getByRole("button", { name: /Void/i }).hasAttribute("disabled")).toBe(true);
+    expect(
+      screen.getByRole("button", { name: /Void/i }).hasAttribute("disabled"),
+    ).toBe(true);
   });
 });

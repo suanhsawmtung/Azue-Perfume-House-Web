@@ -30,11 +30,7 @@ export async function action({ request }: ActionFunctionArgs) {
   }
 
   try {
-    const response = await createRefund({
-      orderCode: orderCode,
-      amount: Number(amount),
-      reason: reason,
-    });
+    const response = await createRefund(formData);
 
     await queryClient.invalidateQueries({
       queryKey: refundQueryKeys.all,

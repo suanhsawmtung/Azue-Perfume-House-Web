@@ -8,15 +8,17 @@ import type {
   PaymentType,
   UpdatePaymentResponse,
   VerifyPaymentResponse,
-  VoidPaymentResponse
+  VoidPaymentResponse,
 } from "@/types/payment.type";
 
 export const DEFAULT_LIMIT = 10;
 
-export const listPayments = async (params?: PaymentQueryParams): Promise<PaymentListResult> => {
+export const listPayments = async (
+  params?: PaymentQueryParams,
+): Promise<PaymentListResult> => {
   const response = await axios.get("/admin/payments", { params });
   const data = response.data?.data;
-  
+
   return {
     items: data?.items || [],
     currentPage: data?.currentPage || 1,
@@ -30,22 +32,32 @@ export const getPayment = async (id: number): Promise<PaymentType> => {
   return response.data.data;
 };
 
-export const createPayment = async (data: PaymentFormValues): Promise<CreatePaymentResponse> => {
-  const response = await axios.post("/admin/payments", data);
+export const createPayment = async (
+  data: FormData | PaymentFormValues,
+): Promise<CreatePaymentResponse> => {
+  // Axios auto-detects FormData and sets Content-Type to multipart/form-data.
+  // Plain objects are sent as JSON.
+  const isFormData = data instanceof FormData;
+  const response = await axios.post("/admin/payments", data, {
+    headers: isFormData ? { "Content-Type": "multipart/form-data" } : undefined,
+  });
   return response.data;
 };
 
 export const updatePayment = async (
   id: number,
-  data: Partial<PaymentFormValues>
+  data: FormData | Partial<PaymentFormValues>,
 ): Promise<UpdatePaymentResponse> => {
-  const response = await axios.patch(`/admin/payments/${id}`, data);
+  const isFormData = data instanceof FormData;
+  const response = await axios.patch(`/admin/payments/${id}`, data, {
+    headers: isFormData ? { "Content-Type": "multipart/form-data" } : undefined,
+  });
   return response.data;
 };
 
 export const verifyPayment = async (
   id: number,
-  data: { status: "SUCCESS" | "FAILED"; amount?: number }
+  data: { status: "SUCCESS" | "FAILED"; amount?: number },
 ): Promise<VerifyPaymentResponse> => {
   const response = await axios.patch(`/admin/payments/${id}/verify`, data);
   return response.data;
@@ -53,7 +65,7 @@ export const verifyPayment = async (
 
 export const voidPayment = async (
   id: number,
-  data: { voidReason: string }
+  data: { voidReason: string },
 ): Promise<VoidPaymentResponse> => {
   const response = await axios.patch(`/admin/payments/${id}/void`, data);
   return response.data;

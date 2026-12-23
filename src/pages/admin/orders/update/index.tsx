@@ -43,10 +43,9 @@ const AdminOrderUpdatePage = () => {
               <TabsContent value="fulfillment">
                 <div className="w-full space-y-6">
                   {order && (
-                    <PendingPaymentAlert 
+                    <PendingPaymentAlert
                       payments={order.payments}
-                      orderTotalPrice={order.totalPrice}
-                      orderTotalPaidAmount={order.totalPaidAmount}
+                      orderCode={order.code}
                     />
                   )}
                   <OrderForm order={order} />

@@ -10,7 +10,7 @@ export function useCreateRefund() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (data: RefundFormValues) => createRefund(data),
+    mutationFn: (data: FormData | RefundFormValues) => createRefund(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: refundQueryKeys.all });
       queryClient.invalidateQueries({ queryKey: orderQueryKeys.all });

@@ -6,14 +6,16 @@ import type {
   RefundQueryParams,
   RefundType,
   UpdateRefundResponse,
-  VoidRefundResponse
+  VoidRefundResponse,
 } from "@/types/refund.type";
 export const DEFAULT_LIMIT = 10;
 
-export const listRefunds = async (params?: RefundQueryParams): Promise<RefundListResult> => {
+export const listRefunds = async (
+  params?: RefundQueryParams,
+): Promise<RefundListResult> => {
   const response = await axios.get("/admin/refunds", { params });
   const data = response.data?.data;
-  
+
   return {
     items: data?.items || [],
     currentPage: data?.currentPage || 1,
@@ -27,22 +29,30 @@ export const getRefund = async (id: number): Promise<RefundType> => {
   return response.data.data;
 };
 
-export const createRefund = async (data: RefundFormValues): Promise<CreateRefundResponse> => {
-  const response = await axios.post("/admin/refunds", data);
+export const createRefund = async (
+  data: FormData | RefundFormValues,
+): Promise<CreateRefundResponse> => {
+  const isFormData = data instanceof FormData;
+  const response = await axios.post("/admin/refunds", data, {
+    headers: isFormData ? { "Content-Type": "multipart/form-data" } : undefined,
+  });
   return response.data;
 };
 
 export const updateRefund = async (
   id: number,
-  data: Partial<RefundFormValues>
+  data: FormData | Partial<RefundFormValues>,
 ): Promise<UpdateRefundResponse> => {
-  const response = await axios.patch(`/admin/refunds/${id}`, data);
+  const isFormData = data instanceof FormData;
+  const response = await axios.patch(`/admin/refunds/${id}`, data, {
+    headers: isFormData ? { "Content-Type": "multipart/form-data" } : undefined,
+  });
   return response.data;
 };
 
 export const voidRefund = async (
   id: number,
-  data: { voidReason: string }
+  data: { voidReason: string },
 ): Promise<VoidRefundResponse> => {
   const response = await axios.patch(`/admin/refunds/${id}/void`, data);
   return response.data;

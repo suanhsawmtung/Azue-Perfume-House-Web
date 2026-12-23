@@ -10,8 +10,8 @@ import { toast } from "sonner";
 export async function action({ request }: ActionFunctionArgs) {
   const formData = await request.formData();
   const orderCode = formData.get("orderCode");
-  const method = formData.get("method") as string;
-  const amount = formData.get("amount") as string;
+  const method = formData.get("method");
+  const amount = formData.get("amount");
 
   if (!orderCode) {
     toast.error("Order code is required");
@@ -29,14 +29,7 @@ export async function action({ request }: ActionFunctionArgs) {
   }
 
   try {
-    const response = await createPayment({
-      orderCode: orderCode as string,
-      method: method as any,
-      amount: Number(amount),
-      reference: (formData.get("reference") as string) || null,
-      note: (formData.get("note") as string) || null,
-      paidAt: (formData.get("paidAt") as string) || null,
-    });
+    const response = await createPayment(formData);
 
     await queryClient.invalidateQueries({
       queryKey: paymentQueryKeys.all,

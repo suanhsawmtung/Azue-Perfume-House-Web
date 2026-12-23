@@ -39,6 +39,13 @@ export type PaymentType = {
   paidAt: string | null;
   voidedAt: string | null;
   voidedById: number | null;
+  voidedBy: {
+    id: number;
+    firstName: string | null;
+    lastName: string | null;
+    username: string;
+    email: string;
+  } | null;
   voidReason: string | null;
   createdAt: string;
   updatedAt: string;
@@ -55,6 +62,13 @@ export interface RefundType {
   status: RefundStatus;
   voidedAt: string | null;
   voidedById: number | null;
+  voidedBy: {
+    id: number;
+    firstName: string | null;
+    lastName: string | null;
+    username: string;
+    email: string;
+  } | null;
   voidReason: string | null;
   createdAt: string;
   updatedAt: string;
@@ -106,7 +120,7 @@ export interface AdminOrderType {
   cancelledReason: string | null;
   createdAt: string;
   updatedAt: string;
-  deletedAt: string | null;
+deletedAt: string | null;
   userId: number;
   source: OrderSource;
   image?: string;

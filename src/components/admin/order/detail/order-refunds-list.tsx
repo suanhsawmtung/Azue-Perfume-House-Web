@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import type { ColumnDef } from "@tanstack/react-table";
 import type { RefundType } from "@/types/order.type";
 import { getColumns, type RefundTableMode } from "../../refund/list/table/columns";
 import { DataTable } from "../../refund/list/table/data-table";
@@ -35,8 +36,8 @@ export function OrderRefundsList({
 
       <CardContent className="min-h-[400px] px-4 md:px-6">
         <DataTable 
-          columns={getColumns(mode)} 
-          data={refunds as any} 
+          columns={getColumns(mode) as ColumnDef<RefundType>[]} 
+          data={refunds} 
           emptyMessage="No refunds recorded for this order."
         />
       </CardContent>

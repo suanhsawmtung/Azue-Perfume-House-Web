@@ -1,7 +1,28 @@
-import type { RefundFilterFormSchema, refundSchema } from "@/validations/refund.validation";
+import type {
+  RefundFilterFormSchema,
+  refundFormSchema,
+} from "@/validations/refund.validation";
 import type z from "zod";
 
 export type RefundStatus = "PENDING" | "SUCCESS" | "FAILED" | "VOIDED";
+
+export type SafeAdminUser = {
+  id: number;
+  firstName: string | null;
+  lastName: string | null;
+  username: string;
+  email: string;
+};
+
+export type RefundOrder = {
+  id: number;
+  code: string;
+  status: string;
+  paymentStatus: string;
+  totalPrice: number;
+  userId: number;
+  user: SafeAdminUser;
+};
 
 export type RefundType = {
   id: number;
@@ -10,27 +31,23 @@ export type RefundType = {
   reason: string | null;
   image: string | null;
   imagePublicId: string | null;
-  status: RefundStatus;
   voidedAt: string | null;
   voidedById: number | null;
+  voidedBy: SafeAdminUser | null;
   voidReason: string | null;
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;
-  order: {
-    id: number;
-    code: string;
-    totalPrice?: number;
-    status?: string;
-  } | null;
+  status: RefundStatus;
+  order: RefundOrder;
 };
 
-export interface RefundListResult {
+export type RefundListResult = {
   items: RefundType[];
   currentPage: number;
   totalPages: number;
   pageSize: number;
-}
+};
 
 export interface RefundQueryParams {
   limit?: number;
@@ -56,6 +73,6 @@ export interface CreateRefundResponse {
   data: RefundType;
 }
 
-export type RefundFormValues = z.infer<typeof refundSchema>;
+export type RefundFormValues = z.infer<typeof refundFormSchema>;
 
 export type RefundFilterFormValues = z.infer<typeof RefundFilterFormSchema>;

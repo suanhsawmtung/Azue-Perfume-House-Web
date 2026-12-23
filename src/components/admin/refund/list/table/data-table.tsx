@@ -40,7 +40,7 @@ export function DataTable<TData, TValue>({
               return (
                 <TableHead
                   key={header.id}
-                  className="text-primary h-14 min-w-[180px] font-medium"
+                  className="text-primary h-14 min-w-[240px] text-center font-medium"
                 >
                   {header.isPlaceholder
                     ? null
